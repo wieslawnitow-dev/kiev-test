@@ -2,8 +2,23 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
+  const legacyRoutes = {
+    '/cennik-moskitier/': '/ciny/',
+    '/moskitiery-na-okna/': '/moskitni-sitky-na-vikna/',
+    '/moskitiery-na-drzwi/': '/moskitni-sitky-na-dveri/',
+    '/moskitiery-na-balkon/': '/moskitni-sitky-na-balkon/',
+    '/moskitiery-na-taras/': '/moskitni-sitky-na-terasu/',
+    '/moskitiery-ramkowe/': '/ramkovi-moskitni-sitky/',
+    '/moskitiery-rolowane/': '/rulonni-moskitni-sitky/',
+    '/moskitiery-plisowane/': '/plisovani-moskitni-sitky/',
+    '/moskitiery-przesuwne/': '/rozsuvni-moskitni-sitky/',
+    '/moskitiery-przeciwpylkowe/': '/sitky-antypyl/',
+    '/moskitiery-na-meszki/': '/sitky-vid-moshky/',
+    '/moskitiery-dla-kota/': '/sitky-antykit/',
+  };
   const pages = import.meta.glob('../content/pages/**/*.mdx');
   const paths = [];
+  const routeToModule = new Map();
 
   for (const [modulePath, loadPage] of Object.entries(pages)) {
     const page = await loadPage();
@@ -13,8 +28,20 @@ export async function getStaticPaths() {
       throw new Error(`Missing route in ${modulePath}`);
     }
 
+    routeToModule.set(route, modulePath);
+
     paths.push({
       params: { slug: route === '/' ? undefined : route.replace(/^\//, '').replace(/\/$/, '') },
+      props: { modulePath },
+    });
+  }
+
+  for (const [legacyRoute, targetRoute] of Object.entries(legacyRoutes)) {
+    const modulePath = routeToModule.get(targetRoute);
+    if (!modulePath) continue;
+
+    paths.push({
+      params: { slug: legacyRoute.replace(/^\//, '').replace(/\/$/, '') },
       props: { modulePath },
     });
   }
