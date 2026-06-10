@@ -1,0 +1,87 @@
+---
+import '../styles/global.css';
+import CalculatorIsland from '../components/CalculatorIsland';
+import ThemeControlIsland from '../components/ThemeControlIsland';
+
+const { frontmatter, copy, lang } = Astro.props;
+const title = copy?.title || 'Москітні сітки Київ';
+const description = copy?.lead || 'Москітні сітки у Києві з розрахунком і заявкою.';
+const route = frontmatter.route || '/';
+const alternateLang = lang === 'uk' ? 'ru' : 'uk';
+const alternateLabel = lang === 'uk' ? 'RU' : 'UA';
+const langHref = `${route}${alternateLang === 'ru' ? '?lang=ru' : ''}`;
+const preset = frontmatter.calculatorPreset || 'home';
+const nav = lang === 'uk'
+  ? [
+      ['Ціни', '/ciny/'],
+      ['На вікна', '/moskitni-sitky-na-vikna/'],
+      ['Рамкові', '/ramkovi-moskitni-sitky/'],
+      ['Полотна', '/sitky-antypyl/'],
+    ]
+  : [
+      ['Цены', '/ciny/?lang=ru'],
+      ['На окна', '/moskitni-sitky-na-vikna/?lang=ru'],
+      ['Рамочные', '/ramkovi-moskitni-sitky/?lang=ru'],
+      ['Полотна', '/sitky-antypyl/?lang=ru'],
+    ];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('kiev-test:theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <div class="content-pane">
+        <header class="site-header">
+          <a class="brand" href={lang === 'uk' ? '/' : '/?lang=ru'}>{lang === 'uk' ? 'Сітки Київ' : 'Сетки Киев'}</a>
+          <nav class="nav" aria-label={lang === 'uk' ? 'Навігація' : 'Навигация'}>
+            {nav.map(([label, href]) => <a href={href}>{label}</a>)}
+          </nav>
+          <a class="lang-link" href={langHref}>{alternateLabel}</a>
+        </header>
+
+        <main class="content-main">
+          <section class="hero">
+            <p class="eyebrow">{lang === 'uk' ? 'Київ · замір · монтаж · заявка' : 'Киев · замер · монтаж · заявка'}</p>
+            <h1>{copy.h1}</h1>
+            <p class="lead">{copy.lead}</p>
+            <div class="hero-actions">
+              <button class="button content-open-calculator" type="button" data-open-calculator>
+                {lang === 'uk' ? 'Розрахувати вартість' : 'Рассчитать стоимость'}
+              </button>
+              <a class="button secondary" href={lang === 'uk' ? '/ciny/' : '/ciny/?lang=ru'}>{lang === 'uk' ? 'Подивитись ціни' : 'Посмотреть цены'}</a>
+            </div>
+          </section>
+
+          {copy.sections?.map((section) => (
+            <section class="section">
+              <h2>{section.heading}</h2>
+              <p>{section.body}</p>
+              {section.cta && <button class="text-cta" type="button" data-open-calculator>{section.cta}</button>}
+            </section>
+          ))}
+        </main>
+
+        <footer class="site-footer">
+          <ThemeControlIsland client:load lang={lang} />
+          <span>{lang === 'uk' ? 'Київ, без вибору міста у формі' : 'Киев, без выбора города в форме'}</span>
+        </footer>
+      </div>
+
+      <aside class="calculator-pane" aria-label={lang === 'uk' ? 'Калькулятор' : 'Калькулятор'}>
+        <CalculatorIsland client:load lang={lang} preset={preset} />
+      </aside>
+    </div>
+  </body>
+</html>

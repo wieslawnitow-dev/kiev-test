@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const pages = import.meta.glob('../content/pages/**/*.mdx');
+  const paths = [];
+
+  for (const [modulePath, loadPage] of Object.entries(pages)) {
+    const page = await loadPage();
+    const route = page.frontmatter?.route;
+
+    if (!route) {
+      throw new Error(`Missing route in ${modulePath}`);
+    }
+
+    paths.push({
+      params: { slug: route === '/' ? undefined : route.replace(/^\//, '').replace(/\/$/, '') },
+      props: { modulePath },
+    });
+  }
+
+  return paths;
+}
+
+const pages = import.meta.glob('../content/pages/**/*.mdx');
+const { modulePath } = Astro.props;
+const page = await pages[modulePath]();
+const frontmatter = page.frontmatter;
+const urlLang = Astro.url.searchParams.get('lang');
+const lang = urlLang === 'ru' ? 'ru' : 'uk';
+const copy = frontmatter.translations?.[lang] || frontmatter.translations?.uk;
+---
+
+<BaseLayout frontmatter={frontmatter} copy={copy} lang={lang} />
